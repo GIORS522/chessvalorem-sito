@@ -1,0 +1,3 @@
+/* ChessValorem – Leonardo: ritratti (immagini di Giorgio) e sigilli delle regioni. */
+const Leo=m=>`<img src="img/leo-${{calmo:'calmo',felice:'felice',pensa:'pensa',consiglio:'consiglio',incoraggia:'incoraggia',sorpreso:'sorpreso',orgoglio:'orgoglio'}[m]||'calmo'}.webp" alt="" width="320" height="360">`;
+const Seal=(art,done)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="${done?'#e0ae3c':'#4d8672'}">${Array.from({length:12},(_,i)=>`<circle cx="60" cy="13" r="13" transform="rotate(${i*30} 60 60)"/>`).join('')}<circle cx="60" cy="60" r="50"/></g><circle cx="60" cy="60" r="42" fill="#fbfaf7" stroke="#17493d" stroke-width="2.5"/><svg x="30" y="29" width="60" height="60">${art}</svg></svg>`;
