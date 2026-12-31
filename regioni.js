@@ -55,5 +55,5 @@ film.onclick=e=>{const a=e.target.closest('[data-f]')?.dataset.f;if(a)return act
 film.onpointermove=()=>sveglia();
 film.onkeydown=e=>{sveglia();if(e.key==='Escape')act('chiudi');else if(e.key==='ArrowRight')act('avanti');else if(e.key==='ArrowLeft')act('indietro');else if(e.key===' '&&e.target===film){e.preventDefault();act('pausa')}trap(film,e)};
 addEventListener('resize',()=>film.hidden||draw());
-window.CVFilm={at(x){run=false;t=x;draw();tasti()},state:()=>({t,run,i:shown}),len:END};
+window.CVFilm={ferma:stop,at(x){run=false;t=x;draw();tasti()},state:()=>({t,run,i:shown}),len:END};
 }
