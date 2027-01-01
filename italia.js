@@ -25,5 +25,5 @@ function show(){const have=list();big.innerHTML=`<div role="dialog" aria-modal="
 const shut=()=>{big.hidden=true;document.documentElement.style.overflow='';box.querySelector('button')?.focus({preventScroll:true})};
 big.onclick=e=>{const g=e.target.closest('[data-go]'),r=e.target.closest('[data-r]');if(g){shut();CVLesson.go(g.dataset.go);scrollTo(0,0)}else if(r)info(r.dataset.r);else if(e.target===big||e.target.closest('.shut'))shut()};
 big.onkeydown=e=>{if(e.key==='Escape')shut();else if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.r){e.preventDefault();info(e.target.dataset.r)}};
-addEventListener('cv-party',()=>update(false));update(true);
+addEventListener('cv-party',()=>update(false));window.CVItalia.aggiorna=()=>update(true);update(true);
 }

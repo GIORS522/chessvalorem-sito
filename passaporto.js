@@ -38,5 +38,5 @@ function bolla(){const k=B.dataset.env;if(!B.classList.contains('in')||B.dataset
  clearTimeout(via);via=setTimeout(()=>toast.hidden=true,c.t===20?12000:6500)}
 new MutationObserver(()=>{if(B.dataset.look!=='piazza')toast.hidden=true;bolla()}).observe(B,{attributes:true,attributeFilter:['class','data-env','data-look']});
 document.addEventListener('click',e=>{if(e.target.closest('[data-pass]'))open()});
-window.CVPass={conta,open};
+window.CVPass={conta,open,timbri:()=>({...S}),unisci(t){for(const k in t)if(ORD.includes(k)&&(!S[k]||t[k]<S[k]))S[k]=t[k];write('cv-pass',JSON.stringify(S))}};
 }
