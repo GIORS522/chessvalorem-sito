@@ -157,7 +157,16 @@ const ENV={friuli:{img:'img/friuli-piazza.webp',flat:1,h:350,d:0,up:.95,name:'Pi
 /* Telefoni: immagini a metà (l'altra metà è lo specchio) e, se la scheda grafica non regge, la foto della piazza al posto del 3D. */
 const tel=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=1100;
 const FOTO=e=>e==='salone'?'img/accademia.webp':`img/v-${e}.webp`;
-function foto(on){if(on===perso)return;perso=on;document.body.classList.toggle('foto',on);if(on){el('foto').src=FOTO(env);el('wait').hidden=true}dress();need=true}
+function foto(on){if(on===perso)return;perso=on;document.body.classList.toggle('foto',on);if(on){el('foto').src=FOTO(env);el('wait').hidden=true}else rete=false;dress();if(!on){size();fermo()}need=true;punti()}
+/* Sulla foto i cerchi delle storie sono pulsanti veri, nello stesso punto del 3D; se la foto non ci sta tutta, si trascina. */
+let rete=false,buio=0,fx=.5;const PT=document.createElement('div');PT.id='punti';
+function punti(){const F=el('foto'),on=perso&&mode==='piazza'&&!!STORIES[env];PT.hidden=!on;if(!on)return;
+ if(!PT.isConnected){F.after(PT);let d=null;F.addEventListener('pointerdown',e=>{d={x:e.clientX,f:fx};F.setPointerCapture(e.pointerId)});F.addEventListener('pointermove',e=>{if(!d)return;const w=F.offsetWidth,g=Math.max(w,F.offsetHeight*2)-w;if(g<2)return;fx=Math.max(0,Math.min(1,d.f-(e.clientX-d.x)/g));punti()});for(const t of ['pointerup','pointercancel'])F.addEventListener(t,()=>d=null);F.draggable=false;F.addEventListener('load',punti);addEventListener('resize',()=>requestAnimationFrame(punti));const O=new ResizeObserver(()=>requestAnimationFrame(punti));O.observe(el('reg'));O.observe(el('hello'))}
+ if(PT.dataset.env!==env){PT.dataset.env=env;fx=.5;PT.innerHTML='';for(const id in STORIES[env]){const b=document.createElement('button');b.textContent='i';b.dataset.id=id;b.setAttribute('aria-label',STORIES[env][id].t);b.onclick=()=>story(id);b.onfocus=()=>{const x=STORIES[env][id].x/1774,w=F.offsetWidth,W=Math.max(w,F.offsetHeight*2),p=x*W-(W-w)*fx;if(W-w>2&&(p<24||p>w-24)){fx=Math.max(0,Math.min(1,(x*W-w/2)/(W-w)));punti();PT.scrollLeft=0}};PT.append(b)}}
+ const w=F.offsetWidth,h=F.offsetHeight,fix=getComputedStyle(F).position==='fixed',W=Math.max(w,h*2),H=W/2,T=fix?document.querySelector('header').offsetHeight+26:26;
+ F.style.objectPosition=fx*100+'% 50%';PT.style.cssText=`position:${fix?'fixed':'absolute'};left:${fix?0:F.offsetLeft}px;top:${fix?0:F.offsetTop}px;width:${w}px;height:${h}px`;
+ const q=el('hello').getBoundingClientRect(),z=el('reg').getBoundingClientRect(),o=F.getBoundingClientRect();
+ for(const b of PT.children){const S=STORIES[env][b.dataset.id],x=S.x/1774*W-(W-w)*fx;let y=Math.max(T,Math.min(h-26,S.y/887*H-(H-h)/2));if(q.height&&x+o.left>q.left-24&&x+o.left<q.right+24&&y+o.top>q.top-26)y=Math.max(T,q.top-o.top-28);if(z.height&&x+o.left<z.right+26&&y+o.top<z.bottom+26)y=z.bottom-o.top+28;b.style.left=x+'px';b.style.top=y+'px'}}
 function nera(){const g=R.getContext(),p=new Uint8Array(4),w=g.drawingBufferWidth,h=g.drawingBufferHeight;for(const [x,y] of [[.5,.5],[.2,.7],[.8,.7],[.5,.9],[.3,.3],[.7,.2]]){g.readPixels(w*x|0,h*y|0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);if(p[0]+p[1]+p[2]>18)return false}return true}
 
 // la scheda della regione: nome, capoluogo, dove si trova, una notizia e gli scacchi
@@ -234,21 +243,21 @@ function init(){
  size();addEventListener('resize',size);new ResizeObserver(size).observe(el('stage').parentElement);input();watch();loop()}
 // ambienti: nel salone si studia, nelle regioni si gioca
 const arena=()=>el('place').value,home=()=>location.hash==='#gioca'?arena():'salone'; // la regione la sceglie chi gioca
-function setEnv(e){if(!R||e===env)return;env=e;const E=ENV[e],show=()=>{if(env!==e)return;sky.material.map=E.tex;prova=true;if(tel||!wide())for(const k in ENV)if(k!==e&&ENV[k].ok)ENV[k].tex.dispose(); /* telefoni: una piazza alla volta in memoria */sky.material.needsUpdate=true;el('wait').hidden=true;need=true};
- if(E.ok)show();else{el('wait').textContent=e==='salone'?'Apro il salone…':'Preparo la piazza…';el('wait').hidden=false;if(!E.tex)E.tex=load(tel?E.img.replace('img/','img/m-'):E.img,t=>{if(E.flat||tel){t.wrapS=E.flat?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;t.repeat.x=2;t.needsUpdate=true}E.ok=true;show()},()=>{E.tex=null;if(env===e)foto(true)})}
+function setEnv(e){if(!R||e===env)return;env=e;if(rete)foto(false);const E=ENV[e],show=()=>{if(env!==e)return;sky.material.map=E.tex;prova=true;for(const k in ENV)if(k!==e&&ENV[k].ok)ENV[k].tex.dispose(); /* una piazza alla volta nella scheda grafica: tutte insieme la fanno cedere, anche sui PC */sky.material.needsUpdate=true;el('wait').hidden=true;need=true};
+ if(E.ok)show();else{el('wait').textContent=e==='salone'?'Apro il salone…':'Preparo la piazza…';el('wait').hidden=false;if(!E.tex)E.tex=load(tel?E.img.replace('img/','img/m-'):E.img,t=>{if(E.flat||tel){t.wrapS=E.flat?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;t.repeat.x=2;t.needsUpdate=true}E.ok=true;show()},()=>{E.tex=null;if(env===e){foto(true);rete=true}})}
  if(perso){el('foto').src=FOTO(e);el('wait').hidden=true}
- document.querySelector('button[data-look=piazza]').textContent=E.name;document.body.dataset.env=e;marks.forEach(x=>x.visible=mode==='piazza'&&x.userData.env===e);window.CVWelcome?.plain();region();size();fermo();need=true}
+ document.querySelector('button[data-look=piazza]').textContent=E.name;document.body.dataset.env=e;marks.forEach(x=>x.visible=mode==='piazza'&&x.userData.env===e);window.CVWelcome?.plain();region();size();fermo();need=true;punti()}
 // la vista: piazza (libera), tavolo (seduti), alto (dall'alto)
 const wide=()=>innerWidth>760;
 // Le lezioni restano in 2D, per non distrarre. Il 3D serve per il salone, le piazze e le partite.
 let ok3=false,flat2=false;const school=()=>location.hash!=='#gioca';
 function dress(){const s=school(),on=ok3&&(perso?mode==='piazza':s?mode==='piazza':!flat2);document.body.classList.toggle('w3',on);document.body.dataset.sec=s?'scuola':'gioco';document.querySelector('button[data-look=tavolo]').textContent=s?'Lezione':'Scacchiera';el('flat').textContent=flat2?'Vista 3D':'Vista 2D';el('hall').hidden=!ok3}
-function look(m,now){if(school()&&m==='alto')m='tavolo';mode=m;document.body.dataset.look=m;dress();if(!R)return;const t={piazza:[0,.02,SEAT],tavolo:[0,-.6,SEAT],alto:[0,-Math.PI/2+.02,new V(0,wide()?12.2:15,.2)]}[m];goal={y:Math.round((yaw-t[0])/(2*Math.PI))*2*Math.PI+t[0],p:t[1],v:t[2]};if(now||calm){yaw=goal.y;pitch=goal.p;cam.position.copy(goal.v);goal=null}marks.forEach(x=>x.visible=m==='piazza'&&x.userData.env===env);if(leo)leo.visible=m!=='alto';document.querySelectorAll('[data-look]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.look===m));region();size();fermo();need=true}
+function look(m,now){if(school()&&m==='alto')m='tavolo';mode=m;document.body.dataset.look=m;dress();if(!R)return;const t={piazza:[0,.02,SEAT],tavolo:[0,-.6,SEAT],alto:[0,-Math.PI/2+.02,new V(0,wide()?12.2:15,.2)]}[m];goal={y:Math.round((yaw-t[0])/(2*Math.PI))*2*Math.PI+t[0],p:t[1],v:t[2]};if(now||calm){yaw=goal.y;pitch=goal.p;cam.position.copy(goal.v);goal=null}marks.forEach(x=>x.visible=m==='piazza'&&x.userData.env===env);if(leo)leo.visible=m!=='alto';document.querySelectorAll('[data-look]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.look===m));region();size();fermo();need=true;punti()}
 function size(){if(!R)return;el('reg').style.top=document.querySelector('header').offsetHeight+12+'px';const c=el('stage'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const pad=wide()&&mode!=='piazza'?[336,118,58]:[0,0,0],uw=w-pad[0],uh=h-pad[1]-pad[2];
  // il campo visivo cresce finché la scacchiera sta tutta nello spazio libero
  const a=uw/uh,want=mode==='piazza'?60:mode==='alto'?(wide()?48:46):47,hf=mode==='piazza'?(wide()?70:46):mode==='alto'?50:wide()?61:57,v=Math.max(want,2*Math.atan(Math.tan(hf*Math.PI/360)/a)*180/Math.PI);cam.aspect=a;cam.fov=Math.min(v,95,mode==='piazza'&&ENV[env]?.flat?2*Math.atan(Math.tan(37*Math.PI/180)/a)*180/Math.PI:95);cam.setViewOffset(uw,uh,0,-pad[2],w,h);cam.updateProjectionMatrix();need=true}
 /* Lo sguardo si ferma ai bordi del dipinto: oltre, il panorama ripete l'immagine allo specchio. */
-function bounds(o){if(mode==='alto'||!ENV[env]||!R)return o;const H=ENV[env].flat?Math.PI/4:Math.PI/2,c=el('stage'),pad=wide()&&mode!=='piazza'?[336,118,58]:[0,0,0],vh=cam.fov*Math.PI/360,ty=Math.tan(vh),tx=ty*cam.aspect,uw=c.clientWidth-pad[0];
+function bounds(o){if(mode==='alto'||!ENV[env]||!R||!el('stage').clientWidth)return o;const H=ENV[env].flat?Math.PI/4:Math.PI/2,c=el('stage'),pad=wide()&&mode!=='piazza'?[336,118,58]:[0,0,0],vh=cam.fov*Math.PI/360,ty=Math.tan(vh),tx=ty*cam.aspect,uw=c.clientWidth-pad[0];
  if(mode==='piazza'){const top=(env==='salone'?45:ENV[env].flat?41:44)*Math.PI/180;o.p=Math.max(-.7,Math.min(Math.max(.02,top-vh),o.p))}
  const f=Math.max(.2,Math.cos(o.p)-ty*.6*Math.max(0,Math.sin(o.p))),L=H-Math.atan(tx/f),D=H-Math.atan(tx*(2*c.clientWidth/uw-1)/f),y=o.y-Math.round(o.y/(2*Math.PI))*2*Math.PI;
  o.y=L+D<=0?0:Math.max(-D,Math.min(L,y));return o}
@@ -256,7 +265,7 @@ const fermo=()=>{const o=bounds({y:yaw,p:pitch});yaw=o.y;pitch=o.p};
 let t0=0;function loop(t=0){requestAnimationFrame(loop);const dt=Math.min(.05,(t-t0)/1000);t0=t;if(document.hidden||el('stage').offsetParent===null&&getComputedStyle(el('stage')).position!=='fixed')return;
  if(goal){bounds(goal);const k=1-Math.exp(-dt*5);yaw+=(goal.y-yaw)*k;pitch+=(goal.p-pitch)*k;cam.position.lerp(goal.v,k);if(Math.abs(goal.y-yaw)+Math.abs(goal.p-pitch)+cam.position.distanceTo(goal.v)<.004)goal=null;need=true}
  for(const m of men.values())if(m.to){m.k=Math.min(1,m.k+dt*3.4);const e=m.k*m.k*(3-2*m.k);m.position.lerpVectors(m.from,m.to,e);m.position.y=Math.sin(e*Math.PI)*m.hop;if(m.k>=1)m.to=null;need=true}
- if(need){need=false;cam.rotation.set(pitch,yaw,0);R.render(scene,cam);if(prova&&sky.material.map){prova=false;if(nera())foto(true)}}}
+ if(need){need=false;cam.rotation.set(pitch,yaw,0);R.render(scene,cam);if(prova&&sky.material.map){prova=false;if(!nera())buio=0;else if(++buio>4){buio=0;foto(true)}else setTimeout(()=>{sky.material.needsUpdate=true;sky.material.map.needsUpdate=true;prova=true;need=true},250)}}}
 // specchio della scacchiera della pagina
 function man(kind,col){const g=new THREE.Group();g.scale.set(.96,.84,.96);for(const q of board.G[kind]){const m=new THREE.Mesh(q,board.mat[col]);m.castShadow=m.receiveShadow=true;g.add(m)}if(kind==='Cavallo'){g.rotation.y=col==='bianco'?.5:Math.PI+.5}g.userData.id=kind+col;return g}
 const at=n=>new V('abcdefgh'.indexOf(n[0])-3.5,0,3.5-(n[1]-1));
